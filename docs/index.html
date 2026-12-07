@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Credit Risk & Pricing Engine</title>
+<style>
+  :root { --ink:#1d2430; --muted:#5b6575; --line:#e3e7ee; --accent:#1f5fbf; --bg:#f7f8fa; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color:var(--ink); background:var(--bg); line-height:1.55; }
+  main { max-width: 760px; margin: 0 auto; padding: 56px 24px 72px; }
+  .tag { display:inline-block; font-size:13px; font-weight:600; color:var(--accent); background:#e8f0fc; padding:4px 10px; border-radius:999px; }
+  h1 { font-size: 32px; line-height:1.2; margin: 16px 0 8px; }
+  .lead { color:var(--muted); font-size:18px; margin:0 0 36px; }
+  .grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap:16px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:12px; padding:20px; }
+  .card h2 { font-size:16px; margin:0 0 6px; }
+  .card p { margin:0; color:var(--muted); font-size:15px; }
+  .foot { margin-top:40px; font-size:15px; color:var(--muted); }
+  a { color:var(--accent); }
+</style>
+</head>
+<body>
+<main>
+  <span class="tag">Dashboard launching soon</span>
+  <h1>Credit Risk &amp; Pricing Engine</h1>
+  <p class="lead">A lending dashboard that shows which loan applicants are likely to repay, how much profit each loan makes, and what interest rate the bank should charge. Built on 2.2 million+ real loans.</p>
+  <div class="grid">
+    <div class="card"><h2>Chance of not repaying</h2><p>A risk score for every applicant, with the main reasons behind it.</p></div>
+    <div class="card"><h2>Profit per loan</h2><p>Expected earnings after likely losses and the bank's own cost of money.</p></div>
+    <div class="card"><h2>Who to approve, at what rate</h2><p>Approval limits and interest rates set to maximise total profit.</p></div>
+  </div>
+  <p class="foot">The full interactive dashboard is being published here. Source code: <a href="https://github.com/nomad-gokul/credit-risk-pricing-engine">github.com/nomad-gokul/credit-risk-pricing-engine</a></p>
+</main>
+</body>
+</html>
