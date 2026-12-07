@@ -3,34 +3,376 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Credit Risk & Pricing Engine</title>
+<title>Credit Risk &amp; Pricing Engine — Lending Decisions Dashboard</title>
+<meta name="description" content="Who will repay, which loans make money, and what rate to charge — built on 2.26 million real loans.">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
 <style>
-  :root { --ink:#1d2430; --muted:#5b6575; --line:#e3e7ee; --accent:#1f5fbf; --bg:#f7f8fa; }
-  * { box-sizing: border-box; }
-  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color:var(--ink); background:var(--bg); line-height:1.55; }
-  main { max-width: 760px; margin: 0 auto; padding: 56px 24px 72px; }
-  .tag { display:inline-block; font-size:13px; font-weight:600; color:var(--accent); background:#e8f0fc; padding:4px 10px; border-radius:999px; }
-  h1 { font-size: 32px; line-height:1.2; margin: 16px 0 8px; }
-  .lead { color:var(--muted); font-size:18px; margin:0 0 36px; }
-  .grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap:16px; }
-  .card { background:#fff; border:1px solid var(--line); border-radius:12px; padding:20px; }
-  .card h2 { font-size:16px; margin:0 0 6px; }
-  .card p { margin:0; color:var(--muted); font-size:15px; }
-  .foot { margin-top:40px; font-size:15px; color:var(--muted); }
-  a { color:var(--accent); }
+  :root{
+    --ink:#14213a; --muted:#5a6478; --line:#e4e8ef; --bg:#f5f7fa; --card:#fff;
+    --navy:#163a63; --teal:#0e7c74; --good:#1f8a4c; --bad:#c2402f; --amber:#c98a12; --soft:#eef3f9;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.5}
+  a{color:var(--teal)}
+  header{background:var(--navy);color:#fff}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+  .hero{padding:40px 0 28px}
+  .hero h1{margin:0 0 8px;font-size:30px;line-height:1.2;letter-spacing:-.01em}
+  .hero p{margin:0;color:#cfdbea;font-size:17px;max-width:760px}
+  nav{background:#0f2c4d;position:sticky;top:0;z-index:5}
+  nav .wrap{display:flex;gap:4px;overflow-x:auto}
+  nav a{color:#d7e3f2;text-decoration:none;font-size:14px;padding:12px 12px;white-space:nowrap;border-bottom:3px solid transparent}
+  nav a:hover{color:#fff;border-bottom-color:#7fc4bd}
+  main{padding:24px 0 60px}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-top:4px}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+  .kpi .v{font-size:28px;font-weight:700;letter-spacing:-.01em}
+  .kpi .l{color:var(--muted);font-size:14px}
+  section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px;margin-top:22px}
+  section h2{margin:0 0 4px;font-size:22px}
+  .lead{color:var(--muted);margin:0 0 18px;max-width:820px}
+  .grid2{display:grid;grid-template-columns:1.35fr 1fr;gap:22px;align-items:start}
+  @media (max-width:860px){.grid2{grid-template-columns:1fr}}
+  .chart{position:relative;height:320px}
+  .note{background:var(--soft);border-radius:10px;padding:14px 16px;font-size:15px}
+  .note b{color:var(--navy)}
+  .pill{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px}
+  .pill.good{background:#e3f4ea;color:var(--good)} .pill.bad{background:#fbe7e4;color:var(--bad)} .pill.warn{background:#fbf1dc;color:var(--amber)}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+  th{color:var(--muted);font-weight:600;font-size:13px}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+  .slider-row{display:flex;align-items:center;gap:14px;margin:6px 0 16px;flex-wrap:wrap}
+  input[type=range]{flex:1;min-width:220px;accent-color:var(--teal)}
+  .big{font-size:24px;font-weight:700}
+  .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+  .stat{border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+  .stat .l{font-size:13px;color:var(--muted)} .stat .v{font-size:20px;font-weight:700}
+  form{display:grid;grid-template-columns:repeat(2,1fr);gap:12px 14px}
+  @media (max-width:560px){form{grid-template-columns:1fr}}
+  label{font-size:13px;color:var(--muted);display:flex;flex-direction:column;gap:4px}
+  input,select{font:inherit;font-size:15px;padding:8px 10px;border:1px solid #cbd3df;border-radius:8px;background:#fff;color:var(--ink)}
+  .result{border:1px solid var(--line);border-radius:12px;padding:18px}
+  .decision{font-size:26px;font-weight:800;letter-spacing:.02em}
+  .decision.APPROVE{color:var(--good)} .decision.DECLINE{color:var(--bad)}
+  .reasons li{margin:2px 0}
+  details{margin-top:22px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 22px}
+  summary{cursor:pointer;font-weight:600}
+  footer{color:var(--muted);font-size:14px;text-align:center;padding:10px 0 40px}
+  .muted{color:var(--muted)}
 </style>
 </head>
 <body>
-<main>
-  <span class="tag">Dashboard launching soon</span>
-  <h1>Credit Risk &amp; Pricing Engine</h1>
-  <p class="lead">A lending dashboard that shows which loan applicants are likely to repay, how much profit each loan makes, and what interest rate the bank should charge. Built on 2.2 million+ real loans.</p>
-  <div class="grid">
-    <div class="card"><h2>Chance of not repaying</h2><p>A risk score for every applicant, with the main reasons behind it.</p></div>
-    <div class="card"><h2>Profit per loan</h2><p>Expected earnings after likely losses and the bank's own cost of money.</p></div>
-    <div class="card"><h2>Who to approve, at what rate</h2><p>Approval limits and interest rates set to maximise total profit.</p></div>
+<header>
+  <div class="wrap hero">
+    <h1>Lending Decisions Dashboard</h1>
+    <p>Built on <span id="h-loans">2.26 million</span> real personal loans (Lending Club, 2007–2018). It answers three everyday questions for a lending team: <b>who is likely to repay</b>, <b>which loans actually make money</b>, and <b>what interest rate to charge</b>.</p>
   </div>
-  <p class="foot">The full interactive dashboard is being published here. Source code: <a href="https://github.com/nomad-gokul/credit-risk-pricing-engine">github.com/nomad-gokul/credit-risk-pricing-engine</a></p>
+  <nav><div class="wrap">
+    <a href="#risk">Chance of not repaying</a><a href="#profit">Profit by customer group</a>
+    <a href="#approve">Who to approve</a><a href="#rate">What rate to charge</a>
+    <a href="#try">Try an applicant</a><a href="#health">Is the model still reliable?</a>
+  </div></nav>
+</header>
+
+<main class="wrap">
+  <div class="kpis" id="kpis"></div>
+
+  <section id="risk">
+    <h2>Chance of not repaying</h2>
+    <p class="lead">Every applicant is placed in one of six risk groups, from A (safest) to F (riskiest). These are 2015 loans the model never saw while learning. The bars show what the model predicted, and the dots show what really happened.</p>
+    <div class="grid2">
+      <div class="chart"><canvas id="c-risk"></canvas></div>
+      <div>
+        <div class="note" id="risk-note"></div>
+        <h3 style="font-size:16px;margin:18px 0 6px">What matters most for the decision</h3>
+        <table id="drivers"></table>
+      </div>
+    </div>
+  </section>
+
+  <section id="profit">
+    <h2>Where the bank makes and loses money</h2>
+    <p class="lead">Profit earned on every $100 lent, after defaults, recoveries and the bank's own cost of money. Measured on loans that have fully finished, grouped by risk group and loan length.</p>
+    <div class="grid2">
+      <div class="chart"><canvas id="c-profit"></canvas></div>
+      <div class="note" id="profit-note"></div>
+    </div>
+  </section>
+
+  <section id="approve">
+    <h2>Who to approve</h2>
+    <p class="lead">What would have happened to 2015's 3-year loans if the bank had approved only its safest applicants? Move the slider to choose what share of applicants to approve.</p>
+    <div class="slider-row">
+      <span>Approve the safest</span><input type="range" id="appr" min="50" max="100" step="1" value="82"><span class="big" id="appr-v">82%</span>
+    </div>
+    <div class="grid2">
+      <div class="chart"><canvas id="c-cut"></canvas></div>
+      <div>
+        <div class="stats">
+          <div class="stat"><div class="l">Total profit</div><div class="v" id="s-profit"></div></div>
+          <div class="stat"><div class="l">vs approving everyone</div><div class="v" id="s-lift"></div></div>
+          <div class="stat"><div class="l">Customers who didn't repay</div><div class="v" id="s-def"></div></div>
+          <div class="stat"><div class="l">Loans approved</div><div class="v" id="s-loans"></div></div>
+        </div>
+        <div class="note" style="margin-top:14px" id="cut-note"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="rate">
+    <h2>What rate to charge</h2>
+    <p class="lead">For each customer we work out the lowest rate at which the loan still makes money (break-even), then add a 1% profit cushion. The chart compares that with the rate Lending Club actually charged.</p>
+    <div class="grid2">
+      <div class="chart"><canvas id="c-rate"></canvas></div>
+      <div class="note" id="rate-note"></div>
+    </div>
+  </section>
+
+  <section id="try">
+    <h2>Try an applicant</h2>
+    <p class="lead">Fill in an application and get an instant decision. This runs the same scorecard and pricing model as the bank's scoring API.</p>
+    <div class="grid2">
+      <form id="f" onsubmit="return false">
+        <label>Loan amount ($)<input name="loan_amnt" type="number" value="15000" min="1000" max="40000" step="500"></label>
+        <label>Loan length<select name="term_months"><option value="36">3 years</option><option value="60">5 years</option></select></label>
+        <label>Annual income ($)<input name="annual_inc" type="number" value="65000" min="5000" step="1000"></label>
+        <label>Credit score (300–850)<input name="fico" type="number" value="700" min="600" max="850"></label>
+        <label>Existing monthly debt as % of income<input name="dti" type="number" value="18" min="0" max="60" step="0.5"></label>
+        <label>Credit applications in last 6 months<input name="inq_last_6mths" type="number" value="1" min="0" max="10"></label>
+        <label>New credit accounts in last 2 years<input name="acc_open_past_24mths" type="number" value="4" min="0" max="30"></label>
+        <label>Credit card usage (% of limit used)<input name="revol_util" type="number" value="55" min="0" max="150"></label>
+        <label>Share of cards over 75% used (%)<input name="percent_bc_gt_75" type="number" value="50" min="0" max="100"></label>
+        <label>Total credit card limit ($)<input name="total_rev_hi_lim" type="number" value="30000" min="0" step="1000"></label>
+        <label>Mortgages held<input name="mort_acc" type="number" value="1" min="0" max="20"></label>
+        <label>Home<select name="home_ownership"><option value="MORTGAGE">Paying a mortgage</option><option value="OWN">Owns outright</option><option value="RENT">Rents</option></select></label>
+        <label>Income checked?<select name="verification_status"><option value="Source Verified">Yes – source checked</option><option value="Verified">Yes – fully verified</option><option value="Not Verified">No</option></select></label>
+      </form>
+      <div class="result" id="res"></div>
+    </div>
+  </section>
+
+  <section id="health">
+    <h2>Is the model still reliable?</h2>
+    <p class="lead">Customers change over time. Each year we compare new applicants with the ones the model learned from. If they look very different, the model needs a refresh.</p>
+    <table id="psi"></table>
+    <p class="muted" style="font-size:14px;margin-top:10px" id="calib-note"></p>
+  </section>
+
+  <details>
+    <summary>How it works (for the technically curious)</summary>
+    <div id="tech" style="margin-top:12px"></div>
+  </details>
 </main>
+<footer>
+  Source code, model card and validation report: <a href="https://github.com/nomad-gokul/credit-risk-pricing-engine">github.com/nomad-gokul/credit-risk-pricing-engine</a><br>
+  Data: Lending Club accepted loans 2007–2018 (public). Figures are in US dollars.
+</footer>
+
+<script>
+const fmtPct = (x, d = 1) => { const v = (100 * x).toFixed(d); return (/^-0(\.0+)?$/.test(v) ? v.slice(1) : v.replace("-", "−")) + "%"; };
+const fmtUsd = x => (x < 0 ? "−$" : "$") + Math.abs(x).toFixed(2);
+const fmtM = x => (x < 0 ? "−$" : "$") + Math.abs(x / 1e6).toFixed(1) + "M";
+const fmtN = x => x.toLocaleString("en-US");
+const short = b => b.split(" - ")[0];
+const C = {navy: "#163a63", teal: "#0e7c74", good: "#1f8a4c", bad: "#c2402f", amber: "#c98a12", grey: "#9aa5b5"};
+Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
+Chart.defaults.color = "#5a6478";
+
+fetch("data/dashboard.json").then(r => r.json()).then(D => {
+  const K = D.kpis, B = D.cutoff.best, A0 = D.cutoff.approve_all;
+  document.getElementById("h-loans").textContent = (K.total_loans / 1e6).toFixed(2) + " million";
+
+  // ---------- KPIs
+  const kpis = [
+    [fmtN(K.total_loans), "real loans analysed"],
+    [fmtPct(K.capture_top20, 0), `of people who didn't repay are caught by flagging the riskiest 20% of applicants (a random guess catches 20%)`],
+    ["+" + fmtM(B.profit - A0.profit), `extra profit from approving only the safest ${fmtPct(B.approval_rate, 0)} (${"+" + fmtPct(B.profit_lift_pct, 0)})`],
+    [fmtPct(A0.default_rate) + " → " + fmtPct(B.default_rate), "share of customers who didn't repay, before → after"],
+  ];
+  document.getElementById("kpis").innerHTML = kpis.map(([v, l]) => `<div class="kpi"><div class="v">${v}</div><div class="l">${l}</div></div>`).join("");
+
+  // ---------- risk groups
+  const bands = D.bands;
+  new Chart(document.getElementById("c-risk"), {
+    data: {labels: bands.map(b => b.risk_band), datasets: [
+      {type: "bar", label: "Model's prediction", data: bands.map(b => 100 * b.predicted_pd), backgroundColor: "#9fc3e6", borderRadius: 6},
+      {type: "line", label: "What actually happened", data: bands.map(b => 100 * b.actual_default_rate), borderColor: C.bad, backgroundColor: C.bad, showLine: false, pointRadius: 7},
+    ]},
+    options: {maintainAspectRatio: false, plugins: {tooltip: {callbacks: {label: c => `${c.dataset.label}: ${c.parsed.y.toFixed(1)}% didn't repay`}}},
+      scales: {y: {title: {display: true, text: "% of customers who didn't repay"}, ticks: {callback: v => v + "%"}}, x: {ticks: {callback: function (v) { return short(this.getLabelForValue(v)); }}}}}
+  });
+  const a = bands[0], f = bands[bands.length - 1];
+  document.getElementById("risk-note").innerHTML =
+    `In the safest group, <b>${fmtPct(a.actual_default_rate)}</b> of customers didn't repay. In the riskiest group it was <b>${fmtPct(f.actual_default_rate)}</b>, about <b>${Math.round(f.actual_default_rate / a.actual_default_rate)}×</b> higher. The model sorts customers by risk well, but in 2015 it slightly under-predicted (${fmtPct(K.test_default_rate)} actual vs ${fmtPct(K.test_mean_pd)} predicted), so we recommend a refresh.`;
+  document.getElementById("drivers").innerHTML = "<tr><th>Factor</th><th class='num'>Influence</th></tr>" +
+    D.drivers.slice(0, 6).map(d => `<tr><td>${d.name}</td><td class="num"><span style="display:inline-block;height:8px;border-radius:4px;background:${C.teal};width:${Math.round(110 * d.range / D.drivers[0].range)}px"></span></td></tr>`).join("");
+
+  // ---------- profit by segment
+  const seg36 = D.segments.filter(s => s.term_months === 36), seg60 = D.segments.filter(s => s.term_months === 60);
+  const per100 = s => 100 * s.return_on_lent;
+  new Chart(document.getElementById("c-profit"), {
+    type: "bar",
+    data: {labels: seg36.map(s => s.risk_band), datasets: [
+      {label: "3-year loans", data: seg36.map(per100), backgroundColor: seg36.map(s => s.return_on_lent < 0 ? C.bad : C.navy), borderRadius: 5},
+      {label: "5-year loans", data: seg60.map(per100), backgroundColor: seg60.map(s => s.return_on_lent < 0 ? C.bad : "#7fb3d5"), borderRadius: 5},
+    ]},
+    options: {maintainAspectRatio: false, plugins: {tooltip: {callbacks: {label: c => `${c.dataset.label}: ${fmtUsd(c.parsed.y)} per $100 lent`}}},
+      scales: {y: {title: {display: true, text: "Profit per $100 lent ($)"}}, x: {ticks: {callback: function (v) { return short(this.getLabelForValue(v)); }}}}}
+  });
+  const losers = seg36.filter(s => s.return_on_lent < 0);
+  document.getElementById("profit-note").innerHTML =
+    `<b>Loss-making:</b> 3-year loans in groups ${losers.map(s => short(s.risk_band)).join(" and ")} lost money (${losers.map(s => fmtUsd(per100(s))).join(" and ")} per $100 lent). The interest charged did not cover the defaults.<br><br>
+     <b>Why 5-year loans look better:</b> they were charged much higher rates. But they tie up money longer and only loans issued up to 2013 have finished, so the bank should treat them with caution.<br><br>
+     <b>Takeaway:</b> the riskiest short loans need a higher rate, or should not be approved.`;
+
+  // ---------- cut-off slider
+  const curve = D.cutoff.curve;
+  const cutChart = new Chart(document.getElementById("c-cut"), {
+    type: "line",
+    data: {labels: curve.map(c => Math.round(100 * c.approval_rate)), datasets: [
+      {label: "Total profit ($M)", data: curve.map(c => c.total_profit / 1e6), borderColor: C.teal, backgroundColor: "rgba(14,124,116,.08)", fill: true, pointRadius: 0, tension: .2},
+      {label: "Your choice", data: curve.map(() => null), borderColor: C.navy, backgroundColor: C.navy, pointRadius: 7, showLine: false},
+    ]},
+    options: {maintainAspectRatio: false, plugins: {tooltip: {callbacks: {title: t => `Approve safest ${t[0].label}%`, label: c => `Profit: $${c.parsed.y.toFixed(1)}M`}}},
+      scales: {x: {title: {display: true, text: "% of applicants approved (safest first)"}, ticks: {maxTicksLimit: 11}}, y: {title: {display: true, text: "Total profit ($ millions)"}}}}
+  });
+  const updateCut = () => {
+    const pct = +document.getElementById("appr").value;
+    const row = curve.find(c => Math.round(100 * c.approval_rate) === pct);
+    document.getElementById("appr-v").textContent = pct + "%";
+    document.getElementById("s-profit").textContent = fmtM(row.total_profit);
+    const lift = row.total_profit - A0.profit;
+    document.getElementById("s-lift").innerHTML = `<span style="color:${lift >= 0 ? C.good : C.bad}">${lift >= 0 ? "+" : "−"}${fmtM(Math.abs(lift)).replace("$", "$")}</span>`;
+    document.getElementById("s-def").textContent = fmtPct(row.default_rate);
+    document.getElementById("s-loans").textContent = fmtN(row.loans);
+    cutChart.data.datasets[1].data = curve.map(c => Math.round(100 * c.approval_rate) === pct ? c.total_profit / 1e6 : null);
+    cutChart.update("none");
+  };
+  document.getElementById("appr").addEventListener("input", updateCut);
+  updateCut();
+  const sens = D.cutoff.sensitivity.filter(s => s.best_approval_rate > 0.05 && s.best_approval_rate < 1);
+  document.getElementById("cut-note").innerHTML =
+    `<b>Best choice:</b> approve the safest <b>${fmtPct(B.approval_rate, 0)}</b> of applicants. Profit rises from ${fmtM(A0.profit)} to <b>${fmtM(B.profit)}</b> and the share of customers who don't repay falls from ${fmtPct(A0.default_rate)} to ${fmtPct(B.default_rate)}.<br><br>
+     This holds even if the bank's own cost of money is different: at ${sens.map(s => fmtPct(s.cost_of_funds, 0)).join(", ")} the best approval share is ${sens.map(s => fmtPct(s.best_approval_rate, 0)).join(", ")}.`;
+
+  // ---------- pricing
+  new Chart(document.getElementById("c-rate"), {
+    type: "bar",
+    data: {labels: bands.map(b => b.risk_band), datasets: [
+      {label: "Rate Lending Club charged", data: bands.map(b => 100 * b.avg_lc_rate), backgroundColor: C.grey, borderRadius: 5},
+      {label: "Our recommended rate", data: bands.map(b => 100 * b.recommended_rate), backgroundColor: C.teal, borderRadius: 5},
+    ]},
+    options: {maintainAspectRatio: false, plugins: {tooltip: {callbacks: {label: c => `${c.dataset.label}: ${c.parsed.y.toFixed(1)}%`}}},
+      scales: {y: {title: {display: true, text: "Average yearly interest rate"}, ticks: {callback: v => v + "%"}}, x: {ticks: {callback: function (v) { return short(this.getLabelForValue(v)); }}}}}
+  });
+  const U = D.underpriced;
+  document.getElementById("rate-note").innerHTML =
+    `<b>Safe customers were over-charged:</b> group A paid ${fmtPct(a.avg_lc_rate)} where ${fmtPct(a.recommended_rate)} is enough, so a competitor could take them.<br><br>
+     <b>Risky customers were under-charged:</b> group F paid ${fmtPct(f.avg_lc_rate)} where ${fmtPct(f.recommended_rate)} is needed.<br><br>
+     <b>Proof from real outcomes:</b> ${fmtPct(U.share, 0)} of 2015 loans were priced below their break-even rate. They earned <b>${fmtPct(U.return_underpriced, 1)}</b> on the money lent, against <b>${fmtPct(U.return_priced_ok, 1)}</b> for correctly priced loans.`;
+
+  // ---------- stability
+  const status = p => p < 0.1 ? '<span class="pill good">Stable</span>' : p < 0.25 ? '<span class="pill warn">Watch</span>' : '<span class="pill bad">Refresh needed</span>';
+  document.getElementById("psi").innerHTML = "<tr><th>Applicants</th><th class='num'>Change vs training data</th><th>Status</th></tr>" +
+    D.psi.map(p => `<tr><td>${p.population}</td><td class="num">${p.psi.toFixed(3)}</td><td>${status(p.psi)}</td></tr>`).join("");
+  document.getElementById("calib-note").textContent =
+    "Rule of thumb: below 0.10 is stable, 0.10–0.25 should be watched, above 0.25 means the model should be rebuilt. The 2018 figure is rising, so it is worth monitoring.";
+
+  // ---------- technical
+  const as = D.assumptions;
+  document.getElementById("tech").innerHTML = `
+   <table>
+    <tr><th>Item</th><th>Detail</th></tr>
+    <tr><td>Target</td><td>Default (charged off) within 36 months of issue. Trained on 2007–2014 loans, tested out-of-time on ${fmtN(K.test_loans)} loans from 2015.</td></tr>
+    <tr><td>Champion model</td><td>Points-based logistic scorecard on Weight-of-Evidence bins with monotonic bad rates, ${D.scorecard.variables.length} variables. Out-of-time AUC ${K.auc_champion.toFixed(3)}, Gini ${K.gini_champion.toFixed(3)}, KS ${K.ks_champion.toFixed(3)}.</td></tr>
+    <tr><td>Challenger model</td><td>LightGBM gradient boosting, out-of-time Gini ${K.gini_challenger.toFixed(3)}. The scorecard is kept as champion for explainability (reason codes).</td></tr>
+    <tr><td>Excluded on purpose</td><td>Lending Club's own grade and interest rate, so the model prices risk independently.</td></tr>
+    <tr><td>Loss given default</td><td>${fmtPct(as.mean_lgd)} of the outstanding balance is lost on default (from actual recoveries); ${fmtPct(as.mean_ead_share, 0)} of the loan is still owed at default on average.</td></tr>
+    <tr><td>Valuation</td><td>Month-by-month cash-flow NPV with default timing and early repayment estimated from matured loans; cost of funds ${fmtPct(as.valuation.cost_of_funds_annual, 0)}, servicing ${fmtPct(as.valuation.servicing_cost_annual, 0)} a year, rate cap ${fmtPct(as.pricing.rate_cap, 0)}.</td></tr>
+    <tr><td>Monitoring</td><td>Population Stability Index (PSI) on the score; characteristic stability per variable in the validation report.</td></tr>
+   </table>`;
+
+  // ---------- applicant calculator (same logic as src/crpe/scoring.py)
+  const card = D.scorecard;
+  const binIdx = (v, x) => {
+    const labels = v.bins.map(b => b.bin), miss = labels.indexOf(v.missing_label);
+    if (v.kind === "numeric") {
+      if (x === null || x === "" || isNaN(x)) return miss >= 0 ? miss : v.edges.length;
+      let i = 0; while (i < v.edges.length && v.edges[i] <= x) i++; return i;
+    }
+    if (x === null || x === "") return miss >= 0 ? miss : 0;
+    const lab = v.groups[String(x)] ?? "Other"; const i = labels.indexOf(lab);
+    return i >= 0 ? i : Math.max(labels.indexOf("Other"), 0);
+  };
+  const shapeOf = T => as.default_timing_shape[String(T)] || Array(T).fill(1);
+  const hazardScale = (pd, T, q) => {
+    const W = shapeOf(T); let lo = 0, hi = 1 / Math.max(...W);
+    for (let k = 0; k < 40; k++) { const c = (lo + hi) / 2; let alive = 1, cum = 0;
+      for (let t = 0; t < T; t++) { const h = Math.min(c * W[t], .99); cum += alive * h; alive *= (1 - h) * (1 - q); }
+      if (cum > pd) hi = c; else lo = c; }
+    return (lo + hi) / 2;
+  };
+  const npv = (P, r, T, pd, L, q, c) => {
+    const V = as.valuation, W = shapeOf(T), i = r / 12, A = P * i / (1 - Math.pow(1 + i, -T));
+    const d = Math.pow(1 + V.cost_of_funds_annual, 1 / 12) - 1, s = V.servicing_cost_annual / 12, lag = V.recovery_lag_months;
+    let val = 0, alive = 1, bal = P;
+    for (let t = 1; t <= T; t++) {
+      const h = Math.min(c * W[t - 1], .99), disc = Math.pow(1 + d, -t);
+      val += alive * h * (1 - L) * bal * Math.pow(1 + d, -(t + lag));
+      const pay = alive * (1 - h), nb = Math.max(bal - (A - bal * i), 0);
+      val += (pay * A - alive * s * bal) * disc;
+      if (t < T) val += pay * q * nb * disc;
+      alive = pay * (1 - q); bal = nb;
+    }
+    return val - P;
+  };
+  const decide = app => {
+    app.loan_to_income = app.annual_inc > 0 ? app.loan_amnt / app.annual_inc : null;
+    let z = card.intercept; const pts = [];
+    for (const v of card.variables) { const k = binIdx(v, app[v.feature]); const b = v.bins[k]; z += v.coef * b.woe;
+      pts.push({name: v.name, lost: Math.max(...v.bins.map(x => x.points)) - b.points}); }
+    const pd = 1 / (1 + Math.exp(-z)), score = Math.round(card.offset - card.factor * z);
+    const rb = as.risk_bands; let bi = rb.labels.length - 1;
+    for (let j = 0; j < rb.labels.length; j++) if (pd <= rb.edges[j + 1]) { bi = j; break; }
+    const band = rb.labels[bi], T = app.term_months;
+    const row = as.lgd_table.find(r => r.term_months === T && r.risk_band === band);
+    const L = row ? row.lgd : as.mean_lgd, ead = row ? row.ead_share : as.mean_ead_share;
+    const pdl = Math.min(pd * as.lifetime_pd_multiplier[String(T)], .99), q = as.monthly_prepayment[String(T)];
+    const c = hazardScale(pdl, T, q), P = as.pricing, tm = as.valuation.target_margin;
+    const f = r => npv(app.loan_amnt, r, T, pdl, L, q, c) / app.loan_amnt - tm;
+    let be = null;
+    if (f(P.rate_cap) >= 0) { let lo = P.rate_floor, hi = P.rate_cap;
+      if (f(lo) >= 0) be = lo; else { for (let k = 0; k < 30; k++) { const m = (lo + hi) / 2; if (f(m) >= 0) hi = m; else lo = m; } be = hi; } }
+    const rec = be === null ? null : Math.min(Math.max(be + P.margin_buffer, P.rate_floor), P.rate_cap);
+    return {pd, score, band, pdl, L, el: pdl * L * ead * app.loan_amnt, be, rec,
+      npv: rec === null ? null : npv(app.loan_amnt, rec, T, pdl, L, q, c),
+      reasons: pts.sort((x, y) => y.lost - x.lost).filter(p => p.lost > .5).slice(0, 3).map(p => p.name)};
+  };
+  const form = document.getElementById("f");
+  const run = () => {
+    const fd = new FormData(form), app = {};
+    for (const [k, v] of fd.entries()) app[k] = ["home_ownership", "verification_status"].includes(k) ? v : (v === "" ? null : +v);
+    const r = decide(app), ok = r.rec !== null;
+    document.getElementById("res").innerHTML = `
+      <div class="muted" style="font-size:13px">Decision</div>
+      <div class="decision ${ok ? "APPROVE" : "DECLINE"}">${ok ? "APPROVE" : "DECLINE"}</div>
+      <div class="stats" style="margin-top:12px">
+        <div class="stat"><div class="l">Chance of not repaying (3 yrs)</div><div class="v">${fmtPct(r.pd)}</div></div>
+        <div class="stat"><div class="l">Risk group</div><div class="v">${r.band}</div></div>
+        <div class="stat"><div class="l">Recommended rate</div><div class="v">${ok ? fmtPct(r.rec) : "—"}</div></div>
+        <div class="stat"><div class="l">Expected profit on this loan</div><div class="v">${ok ? "$" + Math.round(r.npv).toLocaleString() : "—"}</div></div>
+        <div class="stat"><div class="l">Expected loss from default</div><div class="v">$${Math.round(r.el).toLocaleString()}</div></div>
+        <div class="stat"><div class="l">Credit score points</div><div class="v">${r.score}</div></div>
+      </div>
+      <p style="margin:14px 0 4px;font-size:14px"><b>${ok ? "Main factors holding the score back" : "Main reasons for decline"}:</b></p>
+      <ul class="reasons" style="margin:0;padding-left:18px;font-size:14px">${r.reasons.map(x => `<li>${x}</li>`).join("") || "<li>None — strong profile</li>"}</ul>
+      ${ok ? "" : `<p class="muted" style="font-size:13px">Even at the ${fmtPct(as.pricing.rate_cap, 0)} maximum rate, this loan is expected to lose money.</p>`}`;
+  };
+  form.addEventListener("input", run);
+  run();
+});
+</script>
 </body>
 </html>

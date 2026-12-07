@@ -273,7 +273,7 @@ def run(rebuild: bool = False) -> dict:
                "segment_profit": seg.to_dict(orient="records"), "grade_profit": grade_seg.to_dict(orient="records"),
                "shap_importance": shap_imp.head(12).to_dict(orient="records"), "assumptions": assumptions}
     (ARTIFACTS / "results.json").write_text(json.dumps(results, indent=1, default=float))
-    write_reports(results, sc, curve, cfg)
+    write_reports(results, sc.to_json(), curve, cfg)
     log.info("Done in %ss", results["generated_in_seconds"])
     return results
 
