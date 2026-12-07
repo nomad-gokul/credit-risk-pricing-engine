@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "crpe"
+version = "1.0.0"
+description = "Credit risk scorecard, loan valuation and risk-based pricing engine (Lending Club 2007-2018)"
+requires-python = ">=3.10"
+dependencies = ["duckdb", "pandas", "pyarrow", "numpy", "scikit-learn", "lightgbm", "shap", "fastapi",
+                "uvicorn", "pydantic", "pyyaml"]
+
+[project.scripts]
+crpe-pipeline = "crpe.pipeline:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+crpe = ["sql/*.sql"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

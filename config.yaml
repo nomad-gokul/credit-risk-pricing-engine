@@ -1,0 +1,58 @@
+# Central configuration for the credit risk & pricing pipeline.
+# Every business assumption lives here so it can be reviewed and changed in one place.
+
+data:
+  raw_path: data/raw/accepted_2007_to_2018Q4.csv.gz
+  warehouse_path: data/warehouse.duckdb
+
+target:
+  # "Bad" = the borrower stopped paying (charged off / defaulted) within this many months of issue.
+  performance_window_months: 36
+
+split:
+  # Only loans with a full 36-month performance window are labelled (issued up to Dec-2015).
+  train_vintages: [2007, 2014]     # development sample (inclusive years)
+  oot_vintages: [2015, 2015]       # out-of-time test sample
+  monitor_vintages: [2016, 2018]   # unlabelled recent applicants, used only for drift (PSI) monitoring
+  validation_fraction: 0.2         # in-time holdout carved out of the training vintages
+  random_seed: 42
+
+woe:
+  max_prebins: 10
+  min_bin_share: 0.05
+  min_iv: 0.02
+  max_correlation: 0.7
+
+scorecard:
+  pdo: 20            # points to double the odds
+  base_score: 600
+  base_odds: 50      # good:bad odds at the base score
+
+lightgbm:
+  learning_rate: 0.03
+  num_leaves: 31
+  min_child_samples: 200
+  subsample: 0.8
+  subsample_freq: 1
+  colsample_bytree: 0.8
+  reg_lambda: 1.0
+  n_estimators: 3000
+  early_stopping_rounds: 100
+
+valuation:
+  cost_of_funds_annual: 0.03      # blended cost of funding + capital for the money lent (2015 US market)
+  sensitivity_cost_of_funds: [0.02, 0.03, 0.04, 0.05]
+  servicing_cost_annual: 0.01     # running cost of the loan, % of outstanding balance per year
+  recovery_lag_months: 6          # months between default and receiving recoveries
+  target_margin: 0.00             # minimum NPV per unit of principal required to approve
+
+pricing:
+  rate_floor: 0.05
+  rate_cap: 0.36                  # legal / policy cap on annual rate
+  rate_step: 0.0025
+  margin_buffer: 0.01             # profit cushion added on top of the break-even rate
+
+risk_bands:
+  # Plain-language groups used in the dashboard, cut on the champion scorecard's PD.
+  edges: [0.0, 0.05, 0.10, 0.15, 0.22, 0.30, 1.0]
+  labels: ["A - Very low", "B - Low", "C - Moderate", "D - Elevated", "E - High", "F - Very high"]

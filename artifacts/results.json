@@ -1,0 +1,1149 @@
+{
+ "generated_in_seconds": 273,
+ "total_loans": 2260668,
+ "labelled_loans": 887440,
+ "split": {
+  "development": 373294,
+  "validation": 93051,
+  "out_of_time": 421095,
+  "monitoring": 1373228
+ },
+ "data_quality": [
+  {
+   "check": "Row count",
+   "passed": true,
+   "detail": "2,260,668 loans"
+  },
+  {
+   "check": "Unique loan id",
+   "passed": true,
+   "detail": "0 duplicates"
+  },
+  {
+   "check": "Issue date parsed",
+   "passed": true,
+   "detail": "0 unparsed"
+  },
+  {
+   "check": "No negative amounts/income",
+   "passed": true,
+   "detail": "0 rows"
+  },
+  {
+   "check": "FICO within 300-850",
+   "passed": true,
+   "detail": "0 rows"
+  },
+  {
+   "check": "Term is 36 or 60 months",
+   "passed": true,
+   "detail": "0 rows"
+  },
+  {
+   "check": "Interest rate within 3%-40%",
+   "passed": true,
+   "detail": "0 rows"
+  },
+  {
+   "check": "Default rate plausible (5%-35%)",
+   "passed": true,
+   "detail": "16.13%"
+  },
+  {
+   "check": "Feature missingness < 60%",
+   "passed": true,
+   "detail": "mths_since_last_delinq 51%, mths_since_recent_inq 15%, num_actv_rev_tl 8%"
+  }
+ ],
+ "features_selected": [
+  "fico",
+  "loan_to_income",
+  "term_months",
+  "acc_open_past_24mths",
+  "annual_inc",
+  "dti",
+  "inq_last_6mths",
+  "total_rev_hi_lim",
+  "mort_acc",
+  "percent_bc_gt_75",
+  "verification_status",
+  "revol_util",
+  "home_ownership"
+ ],
+ "iv": [
+  {
+   "feature": "fico",
+   "iv": 0.11119754084319154
+  },
+  {
+   "feature": "loan_to_income",
+   "iv": 0.07812063600563092
+  },
+  {
+   "feature": "term_months",
+   "iv": 0.06301815592621932
+  },
+  {
+   "feature": "acc_open_past_24mths",
+   "iv": 0.0591716737299062
+  },
+  {
+   "feature": "annual_inc",
+   "iv": 0.048355456420731434
+  },
+  {
+   "feature": "dti",
+   "iv": 0.04589400067776457
+  },
+  {
+   "feature": "inq_last_6mths",
+   "iv": 0.028784639235871646
+  },
+  {
+   "feature": "mths_since_recent_inq",
+   "iv": 0.027828887553830443
+  },
+  {
+   "feature": "total_rev_hi_lim",
+   "iv": 0.026917824626944774
+  },
+  {
+   "feature": "mort_acc",
+   "iv": 0.026476083861075424
+  },
+  {
+   "feature": "percent_bc_gt_75",
+   "iv": 0.025608267221013947
+  },
+  {
+   "feature": "bc_util",
+   "iv": 0.022717308072843393
+  },
+  {
+   "feature": "verification_status",
+   "iv": 0.022286893954643776
+  },
+  {
+   "feature": "revol_util",
+   "iv": 0.021983153923319926
+  },
+  {
+   "feature": "home_ownership",
+   "iv": 0.02139582882477688
+  },
+  {
+   "feature": "num_actv_rev_tl",
+   "iv": 0.017708623952852963
+  },
+  {
+   "feature": "purpose",
+   "iv": 0.014653068969514599
+  },
+  {
+   "feature": "credit_history_months",
+   "iv": 0.01410529784717714
+  },
+  {
+   "feature": "emp_length_years",
+   "iv": 0.007511383770970303
+  },
+  {
+   "feature": "loan_amnt",
+   "iv": 0.0056414836630191215
+  },
+  {
+   "feature": "revol_bal",
+   "iv": 0.005475122201430175
+  },
+  {
+   "feature": "pub_rec_bankruptcies",
+   "iv": 0.002771090994943059
+  },
+  {
+   "feature": "open_acc",
+   "iv": 0.0024784056885257272
+  },
+  {
+   "feature": "total_acc",
+   "iv": 0.0023990290373935696
+  },
+  {
+   "feature": "pub_rec",
+   "iv": 0.0018456554518133349
+  },
+  {
+   "feature": "mths_since_last_delinq",
+   "iv": 0.0014307042468949638
+  },
+  {
+   "feature": "delinq_2yrs",
+   "iv": 0.0006593785096253093
+  },
+  {
+   "feature": "application_type",
+   "iv": 0.0
+  }
+ ],
+ "champion": {
+  "development": {
+   "auc": 0.6627,
+   "gini": 0.3255,
+   "ks": 0.2337,
+   "brier": 0.1228,
+   "capture_top20": 0.3545,
+   "mean_pd": 0.1506,
+   "default_rate": 0.1512,
+   "n": 373294
+  },
+  "in_time_validation": {
+   "auc": 0.663,
+   "gini": 0.326,
+   "ks": 0.237,
+   "brier": 0.1224,
+   "capture_top20": 0.3521,
+   "mean_pd": 0.1506,
+   "default_rate": 0.1507,
+   "n": 93051
+  },
+  "out_of_time": {
+   "auc": 0.6766,
+   "gini": 0.3532,
+   "ks": 0.2539,
+   "brier": 0.1349,
+   "capture_top20": 0.3634,
+   "mean_pd": 0.1588,
+   "default_rate": 0.1726,
+   "n": 421095
+  }
+ },
+ "challenger": {
+  "in_time_validation": {
+   "auc": 0.6872,
+   "gini": 0.3743,
+   "ks": 0.269,
+   "brier": 0.1204,
+   "capture_top20": 0.3789,
+   "mean_pd": 0.1511,
+   "default_rate": 0.1507,
+   "n": 93051
+  },
+  "out_of_time": {
+   "auc": 0.696,
+   "gini": 0.392,
+   "ks": 0.2839,
+   "brier": 0.1329,
+   "capture_top20": 0.3821,
+   "mean_pd": 0.1612,
+   "default_rate": 0.1726,
+   "n": 421095
+  },
+  "trees": 1041
+ },
+ "psi": [
+  {
+   "population": "2015 applicants (out-of-time)",
+   "psi": 0.011148889604232451
+  },
+  {
+   "population": "2016 applicants (no outcomes yet)",
+   "psi": 0.002228689496940805
+  },
+  {
+   "population": "2017 applicants (no outcomes yet)",
+   "psi": 0.02666834461775722
+  },
+  {
+   "population": "2018 applicants (no outcomes yet)",
+   "psi": 0.06501348990109737
+  }
+ ],
+ "csi_latest": [
+  {
+   "feature": "total_rev_hi_lim",
+   "name": "Total credit card limit",
+   "csi": 1.9001495669792927
+  },
+  {
+   "feature": "mort_acc",
+   "name": "Mortgage accounts",
+   "csi": 1.302990738897027
+  },
+  {
+   "feature": "acc_open_past_24mths",
+   "name": "Accounts opened in last 2 years",
+   "csi": 1.2694239230361328
+  },
+  {
+   "feature": "percent_bc_gt_75",
+   "name": "Share of cards over 75% used",
+   "csi": 0.514006861739585
+  },
+  {
+   "feature": "revol_util",
+   "name": "Credit card usage %",
+   "csi": 0.24695589960976821
+  },
+  {
+   "feature": "inq_last_6mths",
+   "name": "Recent credit enquiries",
+   "csi": 0.1362815955648428
+  },
+  {
+   "feature": "verification_status",
+   "name": "Income verified?",
+   "csi": 0.13073631063809482
+  },
+  {
+   "feature": "fico",
+   "name": "Credit score (FICO)",
+   "csi": 0.08792701596491373
+  },
+  {
+   "feature": "dti",
+   "name": "Existing debt vs income",
+   "csi": 0.052943841705009875
+  },
+  {
+   "feature": "loan_to_income",
+   "name": "Loan size vs income",
+   "csi": 0.046900382414439334
+  },
+  {
+   "feature": "annual_inc",
+   "name": "Annual income",
+   "csi": 0.02387562772031036
+  },
+  {
+   "feature": "home_ownership",
+   "name": "Home ownership",
+   "csi": 0.00031923906203209525
+  },
+  {
+   "feature": "term_months",
+   "name": "Loan length",
+   "csi": 0.0
+  }
+ ],
+ "calibration_oot": [
+  {
+   "decile": 1,
+   "loans": 42110,
+   "predicted_pd": 0.05083377194714344,
+   "actual_default_rate": 0.045642365233911186
+  },
+  {
+   "decile": 2,
+   "loans": 42109,
+   "predicted_pd": 0.07832203460558124,
+   "actual_default_rate": 0.08245268232444371
+  },
+  {
+   "decile": 3,
+   "loans": 42110,
+   "predicted_pd": 0.09839924866167495,
+   "actual_default_rate": 0.10356209926383282
+  },
+  {
+   "decile": 4,
+   "loans": 42109,
+   "predicted_pd": 0.11677804450397089,
+   "actual_default_rate": 0.12550761119950604
+  },
+  {
+   "decile": 5,
+   "loans": 42110,
+   "predicted_pd": 0.1354135774675591,
+   "actual_default_rate": 0.1491569698408929
+  },
+  {
+   "decile": 6,
+   "loans": 42109,
+   "predicted_pd": 0.1552610400836593,
+   "actual_default_rate": 0.16853879218219384
+  },
+  {
+   "decile": 7,
+   "loans": 42109,
+   "predicted_pd": 0.17765070300646535,
+   "actual_default_rate": 0.19447149065520436
+  },
+  {
+   "decile": 8,
+   "loans": 42110,
+   "predicted_pd": 0.2053309117468049,
+   "actual_default_rate": 0.2296604132035146
+  },
+  {
+   "decile": 9,
+   "loans": 42109,
+   "predicted_pd": 0.24382076559569626,
+   "actual_default_rate": 0.2687548980028023
+  },
+  {
+   "decile": 10,
+   "loans": 42110,
+   "predicted_pd": 0.32623966947281635,
+   "actual_default_rate": 0.35851341724056046
+  }
+ ],
+ "calibration_shift": -0.005311856381830182,
+ "backtest": {
+  "population": "36-month loans issued in the out-of-time year (outcomes fully observed)",
+  "loans": 283173,
+  "approve_all": {
+   "profit": 51215663.73796834,
+   "default_rate": 0.14692431834956016,
+   "loans": 283173
+  },
+  "best_cutoff": {
+   "approval_rate": 0.82,
+   "max_pd": 0.19281526788842326,
+   "profit": 63585761.44980368,
+   "default_rate": 0.12025305552923747,
+   "loans": 232202,
+   "profit_lift_pct": 0.2415295792147445
+  },
+  "npv_rule": {
+   "approval_rate": 0.6825933263411412,
+   "profit": 51348008.16174701,
+   "default_rate": 0.15165138753802537,
+   "loans": 193292,
+   "profit_lift_pct": 0.002584061478843047
+  },
+  "underpriced": {
+   "share": 0.3174066736588587,
+   "return_underpriced": -0.00011874769939019568,
+   "return_priced_ok": 0.02044141033118977,
+   "loss_underpriced": -132344.4237806875
+  },
+  "sensitivity": [
+   {
+    "cost_of_funds": 0.02,
+    "approve_all_profit": 97874449.57207794,
+    "best_approval_rate": 0.91,
+    "best_profit": 104136588.13159217
+   },
+   {
+    "cost_of_funds": 0.03,
+    "approve_all_profit": 51215663.73796834,
+    "best_approval_rate": 0.82,
+    "best_profit": 63585761.44980368
+   },
+   {
+    "cost_of_funds": 0.04,
+    "approve_all_profit": 4556877.903852874,
+    "best_approval_rate": 0.69,
+    "best_profit": 26757327.338548016
+   },
+   {
+    "cost_of_funds": 0.05,
+    "approve_all_profit": -42101907.93026211,
+    "best_approval_rate": 0.01,
+    "best_profit": -134665.4174015281
+   }
+  ]
+ },
+ "valuation_backtest": [
+  {
+   "sample": "2014 loans (in-time)",
+   "risk_band": "A - Very low",
+   "loans": 8447,
+   "expected_return": 0.03036799725091119,
+   "realised_return": 0.03624203155110194
+  },
+  {
+   "sample": "2014 loans (in-time)",
+   "risk_band": "B - Low",
+   "loans": 43586,
+   "expected_return": 0.038431374031112485,
+   "realised_return": 0.0474205169758114
+  },
+  {
+   "sample": "2014 loans (in-time)",
+   "risk_band": "C - Moderate",
+   "loans": 50012,
+   "expected_return": 0.03912226556777161,
+   "realised_return": 0.04613203619652128
+  },
+  {
+   "sample": "2014 loans (in-time)",
+   "risk_band": "D - Elevated",
+   "loans": 42891,
+   "expected_return": 0.025811600969974122,
+   "realised_return": 0.03378055561942957
+  },
+  {
+   "sample": "2014 loans (in-time)",
+   "risk_band": "E - High",
+   "loans": 15135,
+   "expected_return": 0.0010219452995836231,
+   "realised_return": 0.004449014671235289
+  },
+  {
+   "sample": "2014 loans (in-time)",
+   "risk_band": "F - Very high",
+   "loans": 2499,
+   "expected_return": -0.03589973741909078,
+   "realised_return": -0.0340353118895371
+  },
+  {
+   "sample": "2015 loans (out-of-time)",
+   "risk_band": "A - Very low",
+   "loans": 17171,
+   "expected_return": 0.020232343945709823,
+   "realised_return": 0.024394131058658917
+  },
+  {
+   "sample": "2015 loans (out-of-time)",
+   "risk_band": "B - Low",
+   "loans": 78145,
+   "expected_return": 0.026285689556874818,
+   "realised_return": 0.02610506378055115
+  },
+  {
+   "sample": "2015 loans (out-of-time)",
+   "risk_band": "C - Moderate",
+   "loans": 85668,
+   "expected_return": 0.02602903861922665,
+   "realised_return": 0.021075884048878585
+  },
+  {
+   "sample": "2015 loans (out-of-time)",
+   "risk_band": "D - Elevated",
+   "loans": 71725,
+   "expected_return": 0.015330812643451094,
+   "realised_return": 0.00396346067676841
+  },
+  {
+   "sample": "2015 loans (out-of-time)",
+   "risk_band": "E - High",
+   "loans": 25918,
+   "expected_return": -0.007906534030614887,
+   "realised_return": -0.02410591466861561
+  },
+  {
+   "sample": "2015 loans (out-of-time)",
+   "risk_band": "F - Very high",
+   "loans": 4546,
+   "expected_return": -0.04381630092785289,
+   "realised_return": -0.05969569755057469
+  }
+ ],
+ "band_table": [
+  {
+   "risk_band": "A - Very low",
+   "loans": 17882,
+   "predicted_pd": 0.039646619146499903,
+   "actual_default_rate": 0.030253886589866906,
+   "lgd": 0.8896879815923674,
+   "avg_lc_rate": 0.0717197740744883,
+   "recommended_rate": 0.06509581834010858,
+   "declined_share": 0.0,
+   "el_per_100": 2.0052155081457568
+  },
+  {
+   "risk_band": "B - Low",
+   "loans": 90808,
+   "predicted_pd": 0.07754217739557072,
+   "actual_default_rate": 0.08035635626817021,
+   "lgd": 0.8902931365625627,
+   "avg_lc_rate": 0.09520732975068276,
+   "recommended_rate": 0.080660517571009,
+   "declined_share": 0.0,
+   "el_per_100": 4.194883070188367
+  },
+  {
+   "risk_band": "C - Moderate",
+   "loans": 112309,
+   "predicted_pd": 0.1245941434754658,
+   "actual_default_rate": 0.1350648656830708,
+   "lgd": 0.889968241054625,
+   "avg_lc_rate": 0.11723374440160628,
+   "recommended_rate": 0.1014445973115731,
+   "declined_share": 0.0,
+   "el_per_100": 7.508091853537213
+  },
+  {
+   "risk_band": "D - Elevated",
+   "loans": 113746,
+   "predicted_pd": 0.18156970724689844,
+   "actual_default_rate": 0.2000861568758462,
+   "lgd": 0.8914224819061457,
+   "avg_lc_rate": 0.1375623687865947,
+   "recommended_rate": 0.1297092418047609,
+   "declined_share": 0.0,
+   "el_per_100": 12.08709026695127
+  },
+  {
+   "risk_band": "E - High",
+   "loans": 59985,
+   "predicted_pd": 0.253596761628463,
+   "actual_default_rate": 0.2794365257981162,
+   "lgd": 0.891995938438711,
+   "avg_lc_rate": 0.1588621188630491,
+   "recommended_rate": 0.17222451372564476,
+   "declined_share": 0.0,
+   "el_per_100": 18.61686429535537
+  },
+  {
+   "risk_band": "F - Very high",
+   "loans": 26365,
+   "predicted_pd": 0.3513642952679698,
+   "actual_default_rate": 0.3855110942537455,
+   "lgd": 0.8947231037887775,
+   "avg_lc_rate": 0.1814560288260952,
+   "recommended_rate": 0.24797690936056976,
+   "declined_share": 0.03910487388583349,
+   "el_per_100": 28.751169107909853
+  }
+ ],
+ "segment_profit": [
+  {
+   "term_months": 36,
+   "risk_band": "A - Very low",
+   "loans": 37274,
+   "default_rate": 0.03195256747330579,
+   "avg_lc_rate": 0.07520751462145195,
+   "profit": 16858171.80089777,
+   "lent": 554993100.0,
+   "return_on_lent": 0.030375461966820432
+  },
+  {
+   "term_months": 36,
+   "risk_band": "B - Low",
+   "loans": 178642,
+   "default_rate": 0.07839701749868452,
+   "avg_lc_rate": 0.10013931270361953,
+   "profit": 95700432.64891596,
+   "lent": 2427621950.0,
+   "return_on_lent": 0.039421472791064505
+  },
+  {
+   "term_months": 36,
+   "risk_band": "C - Moderate",
+   "loans": 192622,
+   "default_rate": 0.13127264798413474,
+   "avg_lc_rate": 0.12235415373114182,
+   "profit": 90283769.20746192,
+   "lent": 2333005675.0,
+   "return_on_lent": 0.038698478179853515
+  },
+  {
+   "term_months": 36,
+   "risk_band": "D - Elevated",
+   "loans": 152728,
+   "default_rate": 0.1916020637996962,
+   "avg_lc_rate": 0.13838688518149914,
+   "profit": 42184637.510465406,
+   "lent": 1750344475.0,
+   "return_on_lent": 0.024100763085772248
+  },
+  {
+   "term_months": 36,
+   "risk_band": "E - High",
+   "loans": 51495,
+   "default_rate": 0.2701233129430042,
+   "avg_lc_rate": 0.15269381104961646,
+   "profit": -3836840.353241653,
+   "lent": 585468725.0,
+   "return_on_lent": -0.006553450576273999
+  },
+  {
+   "term_months": 36,
+   "risk_band": "F - Very high",
+   "loans": 8408,
+   "default_rate": 0.35073739295908657,
+   "avg_lc_rate": 0.16561216698382494,
+   "profit": -4092861.443317635,
+   "lent": 97465925.0,
+   "return_on_lent": -0.04199274201027318
+  },
+  {
+   "term_months": 60,
+   "risk_band": "A - Very low",
+   "loans": 191,
+   "default_rate": 0.06282722513089005,
+   "avg_lc_rate": 0.11004816753926702,
+   "profit": 379311.6221556523,
+   "lent": 3739175.0,
+   "return_on_lent": 0.10144259687114199
+  },
+  {
+   "term_months": 60,
+   "risk_band": "B - Low",
+   "loans": 5749,
+   "default_rate": 0.11810749695599235,
+   "avg_lc_rate": 0.12772704818229258,
+   "profit": 14250550.434768261,
+   "lent": 113355200.0,
+   "return_on_lent": 0.12571589512230813
+  },
+  {
+   "term_months": 60,
+   "risk_band": "C - Moderate",
+   "loans": 11856,
+   "default_rate": 0.18066801619433198,
+   "avg_lc_rate": 0.1529028846153846,
+   "profit": 31785136.592353985,
+   "lent": 235239250.0,
+   "return_on_lent": 0.13511833842504592
+  },
+  {
+   "term_months": 60,
+   "risk_band": "D - Elevated",
+   "loans": 18149,
+   "default_rate": 0.24623946222932394,
+   "avg_lc_rate": 0.1746349055044355,
+   "profit": 44411578.08843994,
+   "lent": 355575125.0,
+   "return_on_lent": 0.12490068895691155
+  },
+  {
+   "term_months": 60,
+   "risk_band": "E - High",
+   "loans": 13012,
+   "default_rate": 0.32239471257300956,
+   "avg_lc_rate": 0.19287416231171226,
+   "profit": 24048936.405655492,
+   "lent": 254114475.0,
+   "return_on_lent": 0.09463819959746682
+  },
+  {
+   "term_months": 60,
+   "risk_band": "F - Very high",
+   "loans": 6333,
+   "default_rate": 0.3860729512079583,
+   "avg_lc_rate": 0.21222226432970157,
+   "profit": 8086310.356502238,
+   "lent": 122577100.0,
+   "return_on_lent": 0.06596917659580981
+  }
+ ],
+ "grade_profit": [
+  {
+   "term_months": 36,
+   "lc_grade": "A",
+   "loans": 143020,
+   "profit": 36319260.2643553,
+   "lent": 1983481875.0,
+   "default_rate": 0.054768563837225566,
+   "return_on_lent": 0.018310860674920614
+  },
+  {
+   "term_months": 36,
+   "lc_grade": "B",
+   "loans": 212025,
+   "profit": 97489907.18698616,
+   "lent": 2624585650.0,
+   "default_rate": 0.11208583893408797,
+   "return_on_lent": 0.03714487549186522
+  },
+  {
+   "term_months": 36,
+   "lc_grade": "C",
+   "loans": 162436,
+   "profit": 69309882.53249852,
+   "lent": 1924327850.0,
+   "default_rate": 0.17930138639217907,
+   "return_on_lent": 0.036017710044833846
+  },
+  {
+   "term_months": 36,
+   "lc_grade": "D",
+   "loans": 76692,
+   "profit": 29070171.53979745,
+   "lent": 902774225.0,
+   "default_rate": 0.23351848954258592,
+   "return_on_lent": 0.03220093212098236
+  },
+  {
+   "term_months": 36,
+   "lc_grade": "E",
+   "loans": 21843,
+   "profit": 4610799.9927420225,
+   "lent": 260235950.0,
+   "default_rate": 0.28535457583665247,
+   "return_on_lent": 0.01771776725214953
+  },
+  {
+   "term_months": 36,
+   "lc_grade": "F",
+   "loans": 4467,
+   "profit": 362598.5300657549,
+   "lent": 44821600.0,
+   "default_rate": 0.329975374972017,
+   "return_on_lent": 0.008089816741610181
+  },
+  {
+   "term_months": 36,
+   "lc_grade": "G",
+   "loans": 686,
+   "profit": -65310.67526343191,
+   "lent": 8672700.0,
+   "default_rate": 0.38629737609329445,
+   "return_on_lent": -0.007530604686364329
+  },
+  {
+   "term_months": 60,
+   "lc_grade": "A",
+   "loans": 1208,
+   "profit": 849756.6176392718,
+   "lent": 17756600.0,
+   "default_rate": 0.0836092715231788,
+   "return_on_lent": 0.04785581798538412
+  },
+  {
+   "term_months": 60,
+   "lc_grade": "B",
+   "loans": 8230,
+   "profit": 11627193.487599904,
+   "lent": 150130025.0,
+   "default_rate": 0.15613608748481167,
+   "return_on_lent": 0.0774474891854571
+  },
+  {
+   "term_months": 60,
+   "lc_grade": "C",
+   "loans": 17812,
+   "profit": 38633607.417002715,
+   "lent": 338809050.0,
+   "default_rate": 0.21721311475409835,
+   "return_on_lent": 0.11402767256955715
+  },
+  {
+   "term_months": 60,
+   "lc_grade": "D",
+   "loans": 10466,
+   "profit": 23321994.114940483,
+   "lent": 204115675.0,
+   "default_rate": 0.2734569080833174,
+   "return_on_lent": 0.11425871195311425
+  },
+  {
+   "term_months": 60,
+   "lc_grade": "E",
+   "loans": 10311,
+   "profit": 28800209.202287614,
+   "lent": 216820000.0,
+   "default_rate": 0.31238483173310055,
+   "return_on_lent": 0.13283003967478837
+  },
+  {
+   "term_months": 60,
+   "lc_grade": "F",
+   "loans": 5885,
+   "profit": 15722276.651129533,
+   "lent": 125741025.0,
+   "default_rate": 0.356499575191164,
+   "return_on_lent": 0.12503696904911926
+  },
+  {
+   "term_months": 60,
+   "lc_grade": "G",
+   "loans": 1378,
+   "profit": 4006786.0092760483,
+   "lent": 31227950.0,
+   "default_rate": 0.3671988388969521,
+   "return_on_lent": 0.12830768620021643
+  }
+ ],
+ "shap_importance": [
+  {
+   "feature": "acc_open_past_24mths",
+   "mean_abs_shap": 0.2172184349618671,
+   "name": "Accounts opened in last 2 years"
+  },
+  {
+   "feature": "fico",
+   "mean_abs_shap": 0.21188719852072158,
+   "name": "Credit score (FICO)"
+  },
+  {
+   "feature": "term_months",
+   "mean_abs_shap": 0.18234834195736857,
+   "name": "Loan length"
+  },
+  {
+   "feature": "loan_to_income",
+   "mean_abs_shap": 0.18222591585468623,
+   "name": "Loan size vs income"
+  },
+  {
+   "feature": "annual_inc",
+   "mean_abs_shap": 0.10248683467157112,
+   "name": "Annual income"
+  },
+  {
+   "feature": "home_ownership",
+   "mean_abs_shap": 0.09524730056578368,
+   "name": "Home ownership"
+  },
+  {
+   "feature": "dti",
+   "mean_abs_shap": 0.09249136279320327,
+   "name": "Existing debt vs income"
+  },
+  {
+   "feature": "total_rev_hi_lim",
+   "mean_abs_shap": 0.08902230582554144,
+   "name": "Total credit card limit"
+  },
+  {
+   "feature": "total_acc",
+   "mean_abs_shap": 0.0819195870576151,
+   "name": "Total credit accounts"
+  },
+  {
+   "feature": "purpose",
+   "mean_abs_shap": 0.08125747168736001,
+   "name": "Loan purpose"
+  },
+  {
+   "feature": "num_actv_rev_tl",
+   "mean_abs_shap": 0.0765440369916992,
+   "name": "Active credit cards"
+  },
+  {
+   "feature": "inq_last_6mths",
+   "mean_abs_shap": 0.0689773547083164,
+   "name": "Recent credit enquiries"
+  }
+ ],
+ "assumptions": {
+  "lgd_table": [
+   {
+    "term_months": 36,
+    "risk_band": "A - Very low",
+    "defaults": 665.0,
+    "lgd": 0.8901996194984017,
+    "ead_share": 0.5497458859126205
+   },
+   {
+    "term_months": 36,
+    "risk_band": "B - Low",
+    "defaults": 7664.0,
+    "lgd": 0.8912637880980478,
+    "ead_share": 0.5509841553901323
+   },
+   {
+    "term_months": 36,
+    "risk_band": "C - Moderate",
+    "defaults": 13573.0,
+    "lgd": 0.8901949317797694,
+    "ead_share": 0.5689513905432108
+   },
+   {
+    "term_months": 36,
+    "risk_band": "D - Elevated",
+    "defaults": 14684.0,
+    "lgd": 0.8936019432933359,
+    "ead_share": 0.587004654060866
+   },
+   {
+    "term_months": 36,
+    "risk_band": "E - High",
+    "defaults": 6606.0,
+    "lgd": 0.8923765332880552,
+    "ead_share": 0.604688132708967
+   },
+   {
+    "term_months": 36,
+    "risk_band": "F - Very high",
+    "defaults": 1280.0,
+    "lgd": 0.8946377231209296,
+    "ead_share": 0.626738024395477
+   },
+   {
+    "term_months": 60,
+    "risk_band": "A - Very low",
+    "defaults": 28.0,
+    "lgd": 0.8773316743005066,
+    "ead_share": 0.6267633232207119
+   },
+   {
+    "term_months": 60,
+    "risk_band": "B - Low",
+    "defaults": 1298.0,
+    "lgd": 0.8843031212233472,
+    "ead_share": 0.6335167932988665
+   },
+   {
+    "term_months": 60,
+    "risk_band": "C - Moderate",
+    "defaults": 4318.0,
+    "lgd": 0.8892392841445363,
+    "ead_share": 0.6718690584873106
+   },
+   {
+    "term_months": 60,
+    "risk_band": "D - Elevated",
+    "defaults": 9972.0,
+    "lgd": 0.8877023927127373,
+    "ead_share": 0.693404322664164
+   },
+   {
+    "term_months": 60,
+    "risk_band": "E - High",
+    "defaults": 10212.0,
+    "lgd": 0.8917063838167805,
+    "ead_share": 0.7126505676555772
+   },
+   {
+    "term_months": 60,
+    "risk_band": "F - Very high",
+    "defaults": 6961.0,
+    "lgd": 0.8947408928953376,
+    "ead_share": 0.7406098802660238
+   }
+  ],
+  "mean_lgd": 0.8910593084379055,
+  "mean_ead_share": 0.6318279243778125,
+  "lifetime_pd_multiplier": {
+   "36": 1.0091905507522634,
+   "60": 1.2840302081414627
+  },
+  "monthly_prepayment": {
+   "36": 0.02254789281856617,
+   "60": 0.02070631525807111
+  },
+  "default_timing_shape": {
+   "36": [
+    0.24,
+    0.297,
+    0.3562,
+    0.4533,
+    0.5665,
+    0.66,
+    0.7414,
+    0.8143,
+    0.8887,
+    0.9578,
+    1.0112,
+    1.0551,
+    1.0846,
+    1.1043,
+    1.1084,
+    1.1239,
+    1.1467,
+    1.1613,
+    1.1794,
+    1.1996,
+    1.2246,
+    1.2345,
+    1.2724,
+    1.2864,
+    1.2744,
+    1.2576,
+    1.2397,
+    1.2093,
+    1.1868,
+    1.1682,
+    1.1289,
+    1.0972,
+    1.028,
+    1.0767,
+    1.073,
+    1.0924
+   ],
+   "60": [
+    0.2185,
+    0.2854,
+    0.3547,
+    0.4841,
+    0.6002,
+    0.6904,
+    0.7874,
+    0.8672,
+    0.9497,
+    1.0469,
+    1.1098,
+    1.152,
+    1.159,
+    1.1573,
+    1.1229,
+    1.1183,
+    1.101,
+    1.1306,
+    1.1559,
+    1.1687,
+    1.1983,
+    1.2335,
+    1.2422,
+    1.2454,
+    1.2474,
+    1.2344,
+    1.1888,
+    1.171,
+    1.1625,
+    1.1508,
+    1.123,
+    1.1176,
+    1.1251,
+    1.1159,
+    1.1376,
+    1.1834,
+    1.2249,
+    1.2358,
+    1.2257,
+    1.1875,
+    1.1146,
+    1.0899,
+    1.052,
+    1.0567,
+    1.0472,
+    1.0771,
+    1.0445,
+    1.0311,
+    0.9718,
+    0.9869,
+    0.925,
+    0.9112,
+    0.8602,
+    0.8419,
+    0.7593,
+    0.7516,
+    0.691,
+    0.7771,
+    0.7771,
+    0.8232
+   ]
+  },
+  "risk_bands": {
+   "edges": [
+    0.0,
+    0.05,
+    0.1,
+    0.15,
+    0.22,
+    0.3,
+    1.0
+   ],
+   "labels": [
+    "A - Very low",
+    "B - Low",
+    "C - Moderate",
+    "D - Elevated",
+    "E - High",
+    "F - Very high"
+   ]
+  },
+  "valuation": {
+   "cost_of_funds_annual": 0.03,
+   "sensitivity_cost_of_funds": [
+    0.02,
+    0.03,
+    0.04,
+    0.05
+   ],
+   "servicing_cost_annual": 0.01,
+   "recovery_lag_months": 6,
+   "target_margin": 0.0
+  },
+  "pricing": {
+   "rate_floor": 0.05,
+   "rate_cap": 0.36,
+   "rate_step": 0.0025,
+   "margin_buffer": 0.01
+  }
+ }
+}
