@@ -10,7 +10,30 @@ import numpy as np
 import pandas as pd
 
 from . import valuation
-from .config import ARTIFACTS
+from .config import ARTIFACTS, load_config
+
+
+def policy_check(app: dict, policy: dict, rate: float | None) -> list[str]:
+    """Hard knock-out rules applied before any score is trusted. Returns the rules broken."""
+    out = []
+    amt, inc = float(app.get("loan_amnt") or 0), float(app.get("annual_inc") or 0)
+    term = int(app.get("term_months") or 36)
+    if not policy["min_loan"] <= amt <= policy["max_loan"]:
+        out.append(f"Loan amount must be between ${policy['min_loan']:,} and ${policy['max_loan']:,}")
+    if inc < policy["min_annual_income"]:
+        out.append(f"Annual income below ${policy['min_annual_income']:,}")
+    if inc > 0 and amt / inc > policy["max_loan_to_income"]:
+        out.append(f"Loan is {amt / inc:.0%} of annual income (limit {policy['max_loan_to_income']:.0%})")
+    fico = app.get("fico")
+    if fico is not None and float(fico) < policy["min_fico"]:
+        out.append(f"Credit score below {policy['min_fico']}")
+    if inc > 0 and rate:
+        i = rate / 12
+        emi = amt * i / (1 - (1 + i) ** (-term))
+        after = float(app.get("dti") or 0) + 100 * emi * 12 / inc
+        if after > policy["max_debt_to_income_after"]:
+            out.append(f"Monthly debt would be {after:.0f}% of income with this loan (limit {policy['max_debt_to_income_after']}%)")
+    return out
 
 
 @dataclass
@@ -27,6 +50,7 @@ class Decision:
     npv_at_recommended_rate: float | None
     reasons: list[str]
     points: dict[str, float]
+    policy_breaches: list[str]
 
 
 class ScoringEngine:
@@ -36,6 +60,7 @@ class ScoringEngine:
         self.assume = json.loads((artifacts / "assumptions.json").read_text())
         self.vars = self.card["variables"]
         self.lgd = {(r["term_months"], r["risk_band"]): r for r in self.assume["lgd_table"]}
+        self.policy = load_config()["policy"]
 
     # -------------------------------------------------------------- scorecard
     def _bin_index(self, var: dict, values: pd.Series) -> np.ndarray:
@@ -114,7 +139,10 @@ class ScoringEngine:
         s = self.score_frame(df)
         e = self.economics(df, s)
         r, row = e.iloc[0], s.iloc[0]
-        approve = np.isfinite(r["recommended_rate"])
+        priced = np.isfinite(r["recommended_rate"])
+        breaches = policy_check(application, self.policy,
+                                float(r["recommended_rate"]) if priced else self.assume["pricing"]["rate_cap"])
+        approve = priced and not breaches
         return Decision(
             score=int(round(row["score"])), probability_of_default=round(float(row["pd"]), 4),
             risk_band=row["risk_band"], lifetime_pd=round(float(r["pd_life"]), 4),
@@ -125,4 +153,5 @@ class ScoringEngine:
             npv_at_recommended_rate=round(float(r["npv_at_recommended_rate"]), 2) if approve else None,
             reasons=self.reasons(row),
             points={v["name"]: round(float(row[v["feature"]]), 1) for v in self.vars},
+            policy_breaches=breaches,
         )

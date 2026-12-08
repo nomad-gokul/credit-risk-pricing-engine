@@ -56,3 +56,13 @@ risk_bands:
   # Plain-language groups used in the dashboard, cut on the champion scorecard's PD.
   edges: [0.0, 0.05, 0.10, 0.15, 0.22, 0.30, 1.0]
   labels: ["A - Very low", "B - Low", "C - Moderate", "D - Elevated", "E - High", "F - Very high"]
+
+policy:
+  # Hard "knock-out" rules checked before the scorecard. A score can't fix an application
+  # that breaks product limits or can't be afforded. Limits come from the approved-loan data.
+  min_loan: 1000
+  max_loan: 40000                 # Lending Club product limit (largest loan in the data)
+  min_annual_income: 10000        # below the lowest 0.1% of approved borrowers
+  max_loan_to_income: 0.67        # 99th percentile of approved loans
+  max_debt_to_income_after: 60    # existing debt + new monthly payment, % of income (99th pct)
+  min_fico: 660                   # 99.98% of approved loans had a FICO of 660 or more

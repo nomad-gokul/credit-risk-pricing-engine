@@ -45,6 +45,9 @@ Valuation: EL = PD × LGD × EAD · cash-flow NPV net of funding & servicing cos
    ▼
 Pricing: break-even rate + margin, 36% cap · approval cut-off optimisation
    │
+Policy rules first: loan $1k–$40k, income ≥ $10k, loan ≤ 67% of income,
+   debt after the loan ≤ 60% of income, FICO ≥ 660 (limits set from approved-loan data)
+   │
    ├─► FastAPI scoring service (POST /score, ~70 ms)
    ├─► Dashboard (docs/, GitHub Pages) with an in-browser applicant calculator
    └─► Validation report · model card · business memo
@@ -96,6 +99,7 @@ curl -X POST localhost:8000/score -H "Content-Type: application/json" -d '{
 - **No Lending Club grade or rate as inputs.** The engine prices risk itself; using the lender's own price would be circular.
 - **Out-of-time validation.** Trained on 2007–2014 and tested on 2015, so performance reflects a future year, not a random split.
 - **Scorecard as champion.** It is slightly less accurate than LightGBM but fully explainable: every decision is a sum of points with printable reasons.
+- **Policy rules before the score.** A score only ranks applicants who fit the product. Knock-out rules (loan size, minimum income, loan vs income, affordability after the new payment, minimum FICO) decline out-of-range applications first, because WoE bins cap extreme values and a model cannot extrapolate beyond the data it learned from.
 - **Every assumption in one place.** Cost of funds, servicing cost, rate cap, risk bands and binning rules all live in `config.yaml`, and the report includes a cost-of-funds sensitivity table.
 
 ## Limitations

@@ -40,3 +40,20 @@ def test_missing_optional_fields_still_score():
 def test_invalid_input_rejected():
     assert client.post("/score", json={**BASE, "fico": 950}).status_code == 422
     assert client.post("/score", json={**BASE, "term_months": 48}).status_code == 422
+
+
+def test_policy_rules_override_the_score():
+    # Loan far larger than the borrower's income must be declined, whatever the score says.
+    body = client.post("/score", json={**BASE, "loan_amnt": 40000, "annual_inc": 12000}).json()
+    assert body["decision"] == "DECLINE"
+    assert any("income" in b for b in body["policy_breaches"])
+
+
+def test_low_credit_score_is_declined_by_policy():
+    body = client.post("/score", json={**BASE, "fico": 620}).json()
+    assert body["decision"] == "DECLINE"
+    assert any("Credit score" in b for b in body["policy_breaches"])
+
+
+def test_good_application_has_no_policy_breaches():
+    assert client.post("/score", json=BASE).json()["policy_breaches"] == []

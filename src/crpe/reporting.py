@@ -17,7 +17,7 @@ def _money(x: float) -> str:
     return f"${x / 1e6:,.1f}M"
 
 
-def dashboard_data(results: dict, card: dict, curve: pd.DataFrame) -> dict:
+def dashboard_data(results: dict, card: dict, curve: pd.DataFrame, policy: dict | None = None) -> dict:
     drivers = sorted(({"name": v["name"], "range": max(b["points"] for b in v["bins"]) - min(b["points"] for b in v["bins"])}
                       for v in card["variables"]), key=lambda d: -d["range"])
     bt = results["backtest"]
@@ -46,6 +46,7 @@ def dashboard_data(results: dict, card: dict, curve: pd.DataFrame) -> dict:
         "psi": results["psi"],
         "drivers": drivers,
         "scorecard": card,
+        "policy": policy or {},
         "assumptions": {k: results["assumptions"][k] for k in
                         ["lgd_table", "mean_lgd", "mean_ead_share", "lifetime_pd_multiplier", "monthly_prepayment",
                          "default_timing_shape", "risk_bands", "valuation", "pricing"]},
@@ -138,7 +139,7 @@ def write_reports(results: dict, card: dict, curve: pd.DataFrame, cfg: dict) -> 
     for p in (ARTIFACTS, REPORTS, DOCS_DATA):
         p.mkdir(parents=True, exist_ok=True)
     curve.to_csv(ARTIFACTS / "cutoff_curve.csv", index=False)
-    (DOCS_DATA / "dashboard.json").write_text(json.dumps(dashboard_data(results, card, curve), default=float))
+    (DOCS_DATA / "dashboard.json").write_text(json.dumps(dashboard_data(results, card, curve, cfg.get("policy")), default=float))
     (REPORTS / "validation_report.md").write_text(validation_report(results, cfg), encoding="utf-8")
 
 

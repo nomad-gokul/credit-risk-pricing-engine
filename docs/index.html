@@ -350,11 +350,33 @@ fetch("data/dashboard.json").then(r => r.json()).then(D => {
       npv: rec === null ? null : npv(app.loan_amnt, rec, T, pdl, L, q, c),
       reasons: pts.sort((x, y) => y.lost - x.lost).filter(p => p.lost > .5).slice(0, 3).map(p => p.name)};
   };
+  const PL = D.policy || {};
+  const policyCheck = (app, rate) => {
+    const out = [], amt = +app.loan_amnt || 0, inc = +app.annual_inc || 0, T = app.term_months;
+    const usd = x => "$" + Math.round(x).toLocaleString("en-US");
+    if (amt < PL.min_loan || amt > PL.max_loan) out.push(`Loan amount must be between ${usd(PL.min_loan)} and ${usd(PL.max_loan)}`);
+    if (inc < PL.min_annual_income) out.push(`Annual income is below ${usd(PL.min_annual_income)}`);
+    if (inc > 0 && amt / inc > PL.max_loan_to_income) out.push(`Loan is ${Math.round(100 * amt / inc).toLocaleString("en-US")}% of yearly income (limit ${Math.round(100 * PL.max_loan_to_income)}%)`);
+    if (app.fico !== null && app.fico < PL.min_fico) out.push(`Credit score is below ${PL.min_fico}`);
+    if (inc > 0 && rate) { const i = rate / 12, emi = amt * i / (1 - Math.pow(1 + i, -T)), after = (+app.dti || 0) + 100 * emi * 12 / inc;
+      if (after > PL.max_debt_to_income_after) out.push(`Monthly debt would be ${Math.round(after).toLocaleString("en-US")}% of income with this loan (limit ${PL.max_debt_to_income_after}%)`); }
+    return out;
+  };
   const form = document.getElementById("f");
   const run = () => {
     const fd = new FormData(form), app = {};
     for (const [k, v] of fd.entries()) app[k] = ["home_ownership", "verification_status"].includes(k) ? v : (v === "" ? null : +v);
-    const r = decide(app), ok = r.rec !== null;
+    const r = decide(app), priced = r.rec !== null;
+    const breaches = policyCheck(app, priced ? r.rec : as.pricing.rate_cap), ok = priced && breaches.length === 0;
+    if (breaches.length) {
+      document.getElementById("res").innerHTML = `
+        <div class="muted" style="font-size:13px">Decision</div>
+        <div class="decision DECLINE">DECLINE</div>
+        <p style="margin:10px 0 4px;font-size:15px"><b>Stopped by the bank's lending rules, before any score is used:</b></p>
+        <ul class="reasons" style="margin:0;padding-left:18px;font-size:15px">${breaches.map(x => `<li>${x}</li>`).join("")}</ul>
+        <p class="muted" style="font-size:13px;margin-top:12px">A risk score only ranks applicants who fit the product. Applications outside the limits are declined first, whatever their score.</p>`;
+      return;
+    }
     document.getElementById("res").innerHTML = `
       <div class="muted" style="font-size:13px">Decision</div>
       <div class="decision ${ok ? "APPROVE" : "DECLINE"}">${ok ? "APPROVE" : "DECLINE"}</div>
